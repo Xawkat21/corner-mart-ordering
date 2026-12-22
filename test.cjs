@@ -12,6 +12,7 @@ const password=crypto.randomUUID()
 const seed={name:'测试水果',active:true,custom:true,cat:4,code:'fruit',barcodes:'fruit',spec:'',cents:200,grams:300}
 fs.writeFileSync(path.join(dir,'商品修改.json'),JSON.stringify({fruit:seed}))
 fs.writeFileSync(path.join(dir,'订单.json'),JSON.stringify([{id:1,key:crypto.randomUUID(),time:1,total:200,step:1,items:[{...seed,qty:1}],refunded:50,refunds:[{amount:50,time:2}]}]))
+delete process.env.SHOP_LAN_IP
 const server=require('./shop.cjs')
 let cookie=''
 async function request(route,data,status=200,session=cookie){
@@ -94,5 +95,23 @@ test('隔离店铺',async t=>{
   assert.throws(()=>restored.transaction(()=>{restored.run('DELETE FROM photos');restored.run('UPDATE orders SET refunded=-1')}))
   assert.equal(restored.get('SELECT count(*) n FROM photos').n,1)
   restored.db.close()
+ })
+ await t.test('局域网下单及后台隔离',async t=>{
+  const guest=server.createGuestServer()
+  guest.listen(0,'127.0.0.1')
+  await once(guest,'listening')
+  t.after(()=>guest.close())
+  const origin='http://127.0.0.1:'+guest.address().port
+  const send=(route,source=origin)=>fetch(origin+'/api/v1/'+route,{
+   method:'POST',headers:{origin:source,cookie,'Content-Type':'application/json'},body:JSON.stringify(cart)
+  })
+  for(const route of ['/','/api/v1/changes'])assert.equal((await fetch(origin+route)).status,200)
+  for(const route of ['/admin','/api/v1/orders','/api/v1/products','/api/v1/%6frders'])
+   assert.equal((await fetch(origin+route,{headers:{cookie}})).status,403)
+  for(const route of ['setup','login','save','create','refund','advance','logout'])assert.equal((await send(route)).status,403)
+  assert.equal((await send('checkout',url)).status,403)
+  cart.key=crypto.randomUUID()
+  assert.deepEqual(await (await send('checkout')).json(),{id:3})
+  assert.equal((await request('orders')).length,3)
  })
 })

@@ -64,13 +64,25 @@ function processOrder(route,input){
   return {ok:true}
 }
 const sync=read('顾客同步.js')
-const server=http.createServer(async(req,res)=>{
+const lan=process.env.SHOP_LAN_IP
+if(lan){
+  const addresses=Object.values(require('node:os').networkInterfaces()).flat()
+  if(!addresses.some(i=>!i.internal&&i.address===lan)||!/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(lan))
+    throw Error('SHOP_LAN_IP 必须是本机的局域网 IPv4 地址')
+}
+function listener(guest){
+ return http.createServer(async(req,res)=>{
   const reply=(status,type,data)=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'});res.end(data)}
   const json=x=>reply(200,'application/json',JSON.stringify(x))
   const error=(n,msg)=>reply(n,'text/plain;charset=utf-8',msg)
-  if(req.headers.host!==host || req.headers.origin && req.headers.origin!=='http://'+host)return error(403,'仅限本机访问')
+  const authority=guest?req.socket.localAddress+':'+req.socket.localPort:host
+  if(req.headers.host!==authority || req.headers.origin && req.headers.origin!=='http://'+authority)return error(403,'请求来源不正确')
   try{
     const url=decodeURIComponent(req.url.split('?')[0])
+    if(guest){
+      const readable=url==='/'||url==='/api/v1/changes'||files.has(url.slice(1))||/^\/uploads\/[a-f0-9]{64}\.jpg$/.test(url)
+      if(!(req.method==='GET'&&readable)&&!(req.method==='POST'&&url==='/api/v1/checkout'))return error(403,'局域网仅开放顾客点单')
+    }
     const api=url.startsWith('/api/v1/')
     const route=api?url.slice('/api/v1'.length):url
     const token=auth.check(req)
@@ -99,7 +111,7 @@ const server=http.createServer(async(req,res)=>{
       }
     }
     if(!api||!['/login','/logout','/setup','/save','/create','/checkout','/advance','/refund'].includes(route)||req.method!=='POST')return error(404,'未找到')
-    if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return error(403,'请求来源不正确')
+    if(req.headers.origin!=='http://'+authority||req.headers['content-type']!=='application/json')return error(403,'请求来源不正确')
     req.setEncoding('utf8')
     let body=''
     for await(const part of req){body+=part;if(body.length>4000000)return error(413,'图片过大')}
@@ -151,7 +163,15 @@ const server=http.createServer(async(req,res)=>{
     if(e instanceof URIError)return error(400,'地址格式错误')
     console.error(e.message);error(500,'操作失败，请检查本地文件')
   }
-})
+ })
+}
+const server=listener(false)
+server.createGuestServer=()=>listener(true)
+if(lan){
+  const guests=server.createGuestServer()
+  guests.listen(port,lan,()=>console.log('手机顾客页 http://'+lan+':'+port+'/'))
+  server.on('close',()=>guests.close())
+}
 server.listen(port,'127.0.0.1',()=>console.log('本机店铺已启动 http://'+host+'/admin'))
 module.exports=server
 
