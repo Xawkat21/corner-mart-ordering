@@ -1,0 +1,51 @@
+<view class="app">
+  <view class="head">
+    <view class="tag">自助点单</view>
+    <view class="title">{{stage==='shop'?'街角便利店':stage==='check'?'确认商品':'商品已确认'}}</view>
+    <input wx:if="{{stage==='shop'}}" class="search" placeholder="搜索商品、品牌或条码" value="{{query}}" bindinput="search"/>
+    <view wx:elif="{{stage==='check'}}" class="link" bindtap="back">‹ 继续选购</view>
+    <view wx:else class="note">共 {{count}} 件，合计 ¥{{total}}。未付款，订单未发送至门店。</view>
+  </view>
+  <scroll-view wx:if="{{stage==='shop' && cat===1 && !query}}" class="filters" scroll-x scroll-into-view="food{{group}}">
+    <view wx:for="{{groups}}" wx:key="*this" id="food{{index}}" class="filter {{group===index?'selected':''}}" data-id="{{index}}" bindtap="chooseGroup">{{item}}</view>
+  </scroll-view>
+  <view class="main">
+    <scroll-view scroll-y class="nav" scroll-into-view="{{anchor}}" wx:if="{{stage==='shop'}}">
+      <view wx:for="{{cats}}" id="tab{{index}}" wx:key="*this" class="tab {{cat===index?'active':''}}" data-id="{{index}}" bindtap="choose"><view>{{item}}</view></view>
+    </scroll-view>
+    <scroll-view scroll-y class="list" bindscroll="scroll" scroll-top="{{top}}">
+      <view style="height:{{before}}px"></view>
+      <block wx:for="{{rows}}" wx:key="id">
+      <view wx:if="{{item.heading}}" class="section"><text>{{cats[item.cat]}}</text><text class="number">{{query?"":(item.cat===1?foodCount:counts[item.cat])+" 款"}}</text></view>
+      <view class="row">
+        <view class="tile"><image wx:if="{{item.image}}" class="photo" mode="aspectFit" lazy-load src="{{item.image}}"/><view wx:else class="parcel"></view></view>
+        <view class="info">
+          <view class="name">{{item.name}}</view>
+          <view wx:if="{{item.spec || item.reference}}" class="spec">{{item.spec}} {{item.reference?"包装参考":""}}</view>
+          <view class="line">
+            <text class="price" wx:if="{{item.cents}}">¥{{item.price}}</text>
+            <text wx:if="{{stage==='done'}}">× {{item.qty}}</text>
+            <text wx:elif="{{!item.cents}}">待核价</text>
+            <view wx:else class="steps">
+              <block wx:if="{{item.qty}}">
+                <view class="minus" data-id="{{item.id}}" data-step="-1" bindtap="adjust">−</view>
+                <text>{{item.qty}}</text>
+              </block>
+              <view class="plus" data-id="{{item.id}}" data-step="1" bindtap="adjust">+</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      </block>
+      <view style="height:{{after}}px"></view>
+      <view wx:if="{{!rows.length}}" class="empty">{{stage==='shop'?'没有找到该商品':'购物车为空'}}</view>
+    </scroll-view>
+  </view>
+  <view class="foot">
+    <view class="bar" wx:if="{{stage!=='done'}}">
+      <view class="sum">{{count}} 件　¥{{total}}</view>
+      <view class="cta {{count?'':'off'}}" bindtap="next">{{stage==='shop'?'去结算':'确认清单'}}</view>
+    </view>
+    <view wx:else class="cta" bindtap="reset">重新选购</view>
+  </view>
+</view>
