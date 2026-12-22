@@ -4,13 +4,13 @@
   <img src="https://img.shields.io/badge/Node.js-%3E%3D24.0-339933?logo=node.js&logoColor=white" alt="Node.js >= 24">
   <img src="https://img.shields.io/badge/Database-node%3Asqlite-003B57?logo=sqlite&logoColor=white" alt="Built-in SQLite">
   <img src="https://img.shields.io/badge/Dependencies-0%20npm%20packages-brightgreen" alt="Zero Dependencies">
-  <img src="https://img.shields.io/badge/Tests-node%3Atest%20passing-success" alt="Tests Passing">
+  <a href="https://github.com/Xawkat21/corner-mart-ordering/actions/workflows/ci.yml"><img src="https://github.com/Xawkat21/corner-mart-ordering/actions/workflows/ci.yml/badge.svg?branch=main" alt="main 分支 CI 状态"></a>
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License">
 </p>
 
 一个**零外部 npm 依赖**、开箱即用的超市/便利店自助点单与商家后台管理系统。后端完全基于 Node.js 24 原生内置模块（`node:http`、`node:sqlite`、`node:crypto`、`node:vm`、`node:test`）构建，前端包含顾客自助点单页、微信小程序视图源码与店主管理端，覆盖**近 1400 款标准零售商品目录、散称果蔬按克计价、并发下单幂等防重、乐观锁改价拦截、店主安全鉴权与 SQLite 在线热备份**。
 
-> **状态说明**：当前版本面向本机/内网单店闭环验证（监听 `127.0.0.1`），暂未绑定微信线上商户支付网关，退款操作为账务金额登记。
+> 默认仅本机运行。可选开启局域网顾客点单，店主管理始终限本机。尚未接入真实支付，退款仅作账务登记。
 
 ---
 
@@ -97,7 +97,20 @@ npm start
 - **店主管理后台入口**：`http://127.0.0.1:8787/admin`（首次访问需设置 10~128 位店主密码）
 - **健康检查接口**：`http://127.0.0.1:8787/health`
 
-### 2. 运行校验与自动化测试
+### 2. 手机点单演示（可选）
+
+先关闭正在运行的店铺服务。电脑和手机连接同一可信 Wi-Fi，电脑在 PowerShell 中运行 `ipconfig`，找到 WLAN 的 IPv4 地址。在项目目录执行以下命令，把示例地址换成实际地址。
+
+```powershell
+$env:SHOP_LAN_IP = "192.168.1.23"
+node shop.cjs
+```
+
+手机浏览器打开终端打印的「手机顾客页」地址，例如 `http://192.168.1.23:8787/`。电脑打开 `http://127.0.0.1:8787/admin#orders` 接单。若连接失败，检查防火墙和路由器的客户端隔离设置。
+
+只在指定私网地址开放顾客页、商品图片、商品变化查询和提交订单。HTTP 未加密，能访问该地址的人都能提交订单，请使用演示数据，勿向公网转发。按 Ctrl+C 停止，关闭该 PowerShell 窗口后双击原启动脚本恢复本机模式。
+
+### 3. 运行校验与自动化测试
 
 ```bash
 # 校验商品目录条码唯一性、分类规则及小程序/Web 逻辑一致性
@@ -111,7 +124,7 @@ npm test
 
 ## RESTful API 概览
 
-所有业务接口挂载在 `/api/v1` 前缀下；写接口强制校验同源 `Origin`、`POST` 方法与 `application/json`。状态码规范：`400` 参数不合法、`401` 未登录、`403` 跨站或非本机拒绝、`409` 版本/状态并发冲突、`413` 请求体超限、`429` 登录限流。
+所有业务接口挂载在 `/api/v1` 前缀下。写接口强制校验同源 `Origin`、`POST` 方法与 `application/json`。状态码包括 `400` 参数不合法、`401` 未登录、`403` 来源或访问范围不允许、`409` 版本或状态冲突、`413` 请求体超限、`429` 登录限流。
 
 | 方法 | 路径 | 权限 | 说明 |
 | :--- | :--- | :--- | :--- |

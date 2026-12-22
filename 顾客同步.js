@@ -28,6 +28,15 @@ function syncShop(state){
   p.refresh(p.data.stage!=='shop'&&!goods.some(x=>x.qty)?{stage:'shop'}:{},first?0:undefined)
   if(cartChanged)alert('商品重量、价格或上架状态有变化，请核对购物车。')
 }
+// 局域网 HTTP 页面可能没有 randomUUID，仍用浏览器随机源生成 UUID v4。
+function checkoutKey(){
+  if(crypto.randomUUID)return crypto.randomUUID()
+  const bytes=crypto.getRandomValues(new Uint8Array(16))
+  bytes[6]=(bytes[6]&15)|64
+  bytes[8]=(bytes[8]&63)|128
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')
+}
 let submitting=false,pending=null
 const nextStage=p.next.bind(p),resetCart=p.reset.bind(p)
 p.next=async()=>{
@@ -35,7 +44,7 @@ p.next=async()=>{
   if(p.data.stage!=='check')return nextStage()
   const lines=goods.filter(g=>g.qty).map(g=>({code:g.code,qty:g.qty,cents:g.cents,grams:g.grams||0}))
   const signature=JSON.stringify(lines)
-  if(pending?.signature!==signature)pending={signature,key:crypto.randomUUID()}
+  if(pending?.signature!==signature)pending={signature,key:checkoutKey()}
   submitting=true
   $('.app').inert=true
   try{
