@@ -1,0 +1,22 @@
+const fs=require('node:fs')
+const path=require('node:path')
+const {DatabaseSync}=require('node:sqlite')
+const root=path.resolve(__dirname,process.env.SHOP_DATA||'店铺数据')
+const [mode,source,target]=process.argv.slice(2)
+function verify(db){
+ if(db.prepare('PRAGMA integrity_check').get().integrity_check!=='ok'||db.prepare('PRAGMA foreign_key_check').get()||db.prepare('PRAGMA user_version').get().user_version!==1)throw Error('数据库校验失败')
+ for(const name of ['products','orders','lines','refunds','owner','photos'])db.prepare('SELECT * FROM '+name+' LIMIT 0').all()
+}
+if(!['backup','restore'].includes(mode)||mode==='restore'&&(!source||!target))throw Error('用法：node backup.cjs backup 或 node backup.cjs restore 备份文件 新目录')
+const restore=mode==='restore'
+const db=new DatabaseSync(restore?source:path.join(root,'shop.db'),{readOnly:true})
+verify(db)
+const dir=restore?path.resolve(target):path.join(root,'备份')
+fs.mkdirSync(dir,{recursive:!restore})
+const dest=path.join(dir,restore?'shop.db':Date.now()+'.db')
+db.prepare('VACUUM INTO ?').run(dest)
+db.close()
+const copy=new DatabaseSync(dest,{readOnly:true})
+verify(copy)
+copy.close()
+console.log(dest)
