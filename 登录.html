@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>店主管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eff4f1;color:#103f36;font:15px/1.6 system-ui}
+form{width:min(90vw,390px);padding:32px;background:white;border-radius:22px;box-shadow:0 15px 50px #173c3410}
+h1{font-size:24px;margin:10px 0}p,small{color:#526e65}input,button{display:block;width:100%;padding:13px;margin:10px 0 18px;border:1px solid #c7d6d0;border-radius:10px;font:inherit}
+button{background:#08644f;color:white;cursor:pointer}output{color:#ac3f23}a{color:#08644f}
+</style>
+<form><small>街角便利店　/　店主管理</small><h1>店主登录</h1><p>登录后可管理商品和订单。</p>
+<label>店主密码<input type="password" required minlength="10" maxlength="128" autocomplete="current-password"></label>
+<label hidden>再次输入密码<input type="password" autocomplete="new-password"></label>
+<output role="alert"></output><button>登录</button><a href="/">返回顾客页</a></form>
+<script>
+const setup=FIRST_SETUP,form=document.querySelector('form'),[pw,repeat]=form.querySelectorAll('input'),button=form.querySelector('button'),msg=form.querySelector('output')
+if(setup){
+ document.querySelector('h1').textContent='设置店主密码'
+ document.querySelector('p').textContent='首次使用，请设置至少 10 位的独立密码并妥善保存。'
+ pw.autocomplete='new-password'
+ repeat.parentElement.hidden=false
+ button.textContent='保存并进入后台'
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ if(setup&&pw.value!==repeat.value){msg.textContent='两次输入不一致';return}
+ button.disabled=true
+ try{
+  const r=await fetch('/api/v1/'+(setup?'setup':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw.value})})
+  if(r.ok)location.reload()
+  else msg.textContent=await r.text()
+ }catch{msg.textContent='请检查本机店铺是否运行'}finally{button.disabled=false}
+}
+</script></html>

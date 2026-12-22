@@ -1,0 +1,295 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>街角便利店 · 商品管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#153e35;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main,header div{max-width:1120px;margin:auto;padding:0 24px}header{background:#103b32;color:white}header div,nav,footer,.row,.heading,.edit{display:flex;align-items:center;gap:14px}header div{height:74px}header strong{font-size:20px}header a{color:#e3f599;text-decoration:none;margin-left:auto}small{font-size:13px;color:#71847c;display:block;overflow-wrap:anywhere}header span{color:#c2d8d1;font-size:13px}.heading{justify-content:space-between;margin:30px 0 20px}h1,h2{margin:0;font-size:25px}h2{font-size:19px}button,select,input{font:inherit;color:inherit;border:1px solid #dce5df;border-radius:10px;padding:10px 14px;background:white;min-width:0}button,select{cursor:pointer}button:hover{border-color:#00745c}button:disabled{opacity:.45;cursor:default}.primary{background:#006b54;color:white;border-color:transparent}nav{flex-wrap:wrap;margin-bottom:18px;gap:8px}nav input{flex:1;min-width:200px}section{background:white;border:1px solid #e1e8e3;border-radius:17px;overflow:hidden}.row{padding:14px 20px;border-bottom:1px solid #edf1ee}.row:last-child{border:none}.photo{width:68px;height:68px;flex:none;border-radius:10px;object-fit:contain;background:#f2f5f2;display:grid;place-items:center;font-size:12px;color:#728780}.desc{flex:1;min-width:0;overflow-wrap:anywhere}.price{font-weight:650;width:100px;text-align:right;font-variant-numeric:tabular-nums}.badge{background:#e6f6ed;color:#05734f;border-radius:25px;padding:4px 10px;font-size:13px}.off{background:#f3efea;color:#835b36}footer{justify-content:flex-end;margin:20px 0 36px}dialog{border:none;border-radius:20px;padding:25px;color:inherit;width:min(440px,94vw)}dialog::backdrop{background:#092a2566}form{display:grid;gap:16px}label{display:grid;gap:6px}.edit .photo{width:108px;height:108px}.edit>div{min-width:0;overflow-wrap:anywhere}.check{display:flex;align-items:center}.check input{accent-color:#007152;width:20px;height:20px}form footer{margin:0}#error{color:#bb4216}#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#133d33;color:white;border-radius:12px;padding:12px 22px;text-align:center}#notice:empty{display:none}
+@media(max-width:660px){main,header div{padding:0 12px}header span{display:none}.row{display:grid;grid-template-columns:58px 1fr auto;gap:7px;padding:12px}.photo{width:55px;height:55px}.price{width:auto}.badge{grid-column:2;justify-self:start}.row button{padding:5px 12px}nav input{flex-basis:100%}select{flex:1;padding:8px}.heading{display:block;margin:18px 0}small{font-size:12px}}
+#fields{display:grid;gap:12px;grid-template-columns:1fr 1fr;min-width:0;border:0;margin:0;padding:0}
+#fields[hidden],#groupLabel[hidden]{display:none}
+#fields label{min-width:0}
+#fields .wide{grid-column:1/-1}
+dialog{max-height:94dvh;overflow:auto}form{grid-template-columns:minmax(0,1fr)}
+#editor footer{position:sticky;bottom:-25px;background:white;padding:12px 0}
+@media(max-width:660px){.heading{display:flex;flex-wrap:wrap;gap:8px}.heading small{order:3;width:100%}dialog{padding:16px}#editor footer{bottom:-16px}}
+#portion{display:grid;gap:12px;background:#f0f7f3;border-radius:14px;padding:14px;min-width:0}
+#weightRow{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:10px}
+#weightRow[hidden],#example[hidden]{display:none}
+#example{color:#006b54;font-weight:600}
+.tabs{display:flex;gap:6px;background:#e5ece7;padding:5px;border-radius:13px;width:fit-content;margin-bottom:18px}
+.tabs a{padding:8px 19px;text-decoration:none;color:#45635b;font-weight:600;border-radius:9px}
+.tabs [aria-current="page"]{background:white;color:#006b54;box-shadow:0 1px 4px #103b3218}
+#produce p{font-size:14px;color:#527268}
+.bulk{display:grid;grid-template-columns:minmax(185px,1fr) 105px 95px 130px 86px;align-items:end;padding:16px 20px;border-bottom:1px solid #edf1ee;gap:12px}
+.bulk[hidden]{display:none}.bulk label{font-size:13px;color:#536e65;min-width:0}
+.bulk input,.bulk select{width:100%;font-size:16px;padding:9px 10px;color:#153e35}
+.bulk .desc{align-self:center}.bulk small{margin-top:3px}
+.bulk button{height:45px;padding:6px}.bulk .feedback{grid-column:1/-1;font-size:13px;color:#006b54}
+.bulk .feedback:empty{display:none}
+@media(max-width:800px){.bulk{grid-template-columns:1fr 80px 1.2fr 65px;padding:14px;gap:8px}.bulk .desc{grid-column:1/-1}}
+@media(max-width:430px){.bulk{grid-template-columns:1fr 80px 1.2fr}.bulk button{grid-column:1/-1;height:38px}}
+.tabs{flex-wrap:wrap;max-width:100%}.tabs a{padding:8px 12px}
+#operations{padding-bottom:36px}
+.opshead,.actions,.metrics{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.opshead{justify-content:space-between;margin:16px 0}
+.ticket,.metrics>div{background:white;border:1px solid #dde8e3;border-radius:16px;padding:18px;margin-bottom:12px}
+.ticket .opshead{margin:0 0 12px}.ticket p{margin:8px 0;overflow-wrap:anywhere}
+.metrics>div{flex:1;min-width:128px}.metrics b{display:block;font-size:21px}
+.actions{justify-content:flex-end;margin-top:12px}
+#incoming{background:#e5f3cf;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+#incoming a{color:#006b54;font-weight:600}
+#opsError,#refundError{color:#b34521}
+#tickets .row{display:flex;justify-content:space-between;flex-wrap:wrap}
+#pager{gap:8px;flex-wrap:wrap}
+#jumpForm{display:flex;align-items:center;gap:6px}
+#jumpForm input{width:60px;padding:10px 4px;text-align:center;appearance:textfield}
+#jumpForm input::-webkit-inner-spin-button{appearance:none}
+@media(max-width:540px){#pager{justify-content:center;gap:6px;font-size:14px}#counter{width:100%;text-align:center}#pager button{padding:9px 10px}#jumpForm input{width:46px}}
+</style>
+<header><div><strong>街角便利店</strong><span>店主管理 · 仅本机</span><a href="/" target="_blank" rel="noopener">查看顾客页 ↗</a><button id="logout">退出</button></div></header>
+<main><div class="heading"><h1 id="headingTitle">商品管理</h1><small id="stats"></small><button class="primary" id="add" disabled>＋ 新增商品</button></div>
+<div class="tabs"><a id="allTab" href="#all">全部商品</a><a id="produceTab" href="#produce">果蔬散称</a><a href="#orders">订单管理</a><a href="#sales">营业统计</a><a href="#refunds">退款管理</a><a href="#payments">到账记录</a></div>
+<div id="incoming" hidden><a href="#orders" id="incomingText"></a></div>
+<div id="operations" hidden>
+<div class="opshead"><small>微信支付未接入，订单和退款登记不涉及实际资金结算。</small><button id="voice">开启来单语音</button></div>
+<small id="voiceState"></small>
+<div class="opshead"><select id="orderFilter" aria-label="订单状态"><option value="">全部订单</option><option>待接单</option><option>已接单</option><option>备货中</option><option>已完成</option><option>已登记全额退款</option></select><input type="search" id="orderSearch" aria-label="搜索订单" placeholder="订单号或商品名称"></div>
+<div id="tickets"></div>
+</div>
+<div role="alert" id="opsError"></div>
+<div id="produce" hidden>
+<nav><input id="produceSearch" type="search" placeholder="搜索水果、蔬菜或条码" aria-label="搜索果蔬"><select id="produceCat" aria-label="果蔬分类"><option value="">全部果蔬</option><option>水果</option><option>蔬菜</option></select></nav>
+<p>每行单独保存。每份重量填 300 克、售价填 5 元，顾客每次加购就是 300 克、5 元。保存不会改变上下架状态。</p>
+<section id="produceList"></section>
+<p id="noProduce" hidden>没有符合条件的果蔬商品</p>
+</div>
+<div id="regular">
+<nav><input id="query" type="search" placeholder="搜索商品名称或条码" aria-label="搜索商品"><select id="category" aria-label="分类"></select><select id="status" aria-label="状态"><option value="">全部状态</option><option value="on">已上架</option><option value="off">已下架</option><option value="missing">缺图片</option><option value="ref">包装参考</option></select></nav>
+<section id="list">正在读取商品…</section><footer id="pager"><span id="counter"></span><button id="prev">上一页</button><form id="jumpForm"><input type="number" inputmode="numeric" aria-label="跳转页码" id="pageNumber" min="1" required><span id="pageTotal"></span><button id="jump">跳转</button></form><button id="next">下一页</button></footer></div></main>
+<dialog id="modal"><form id="editor"><h2>编辑商品</h2><div class="edit"><div id="preview"></div><div><b id="title"></b><small id="codes"></small></div></div>
+<fieldset id="fields" hidden disabled>
+<label class="wide">商品名称<input id="name" required maxlength="100" placeholder="填写品牌、品名和口味"></label>
+<label>商品分类<select id="cat" required><option value="">请选择</option></select></label>
+<label id="groupLabel" hidden>食品小类<select id="group" required><option value="">请选择</option></select></label>
+<label>规格（选填）<input id="spec" maxlength="60" placeholder="如 500ml / 瓶"></label>
+<label class="wide">商品条码（选填）<input id="barcode" maxlength="40" placeholder="留空自动生成店内编号"></label>
+</fieldset>
+<div id="portion">
+<label>计价方式<select id="mode"><option value="item">按件计价</option><option value="weight">按固定重量计价</option></select></label>
+<div id="weightRow" hidden>
+<label>每份重量<input id="weight" required type="number" inputmode="decimal" placeholder="如 300" disabled></label>
+<label>单位<select id="unit"><option value="1">克</option><option value="1000">公斤</option></select></label>
+</div>
+<label><span id="priceLabel">零售价（元）</span><input id="price" required inputmode="decimal" type="number" min="0.01" max="999999.99" step="0.01"></label>
+<small id="example" hidden></small>
+</div>
+<label class="check"><input type="checkbox" id="active">上架销售</label>
+<label>商品图片（选填）<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>支持 JPG、PNG、WebP。编辑时留空保留原图。</small></label><div id="error" role="alert"></div>
+<footer><button type="button" id="cancel">取消</button><button class="primary" id="save">保存更改</button></footer></form></dialog>
+<dialog id="refundDialog"><form id="refundForm"><h2>登记退款</h2><div id="refundSummary"></div>
+<label>退款金额（元）<input type="number" step="0.01" inputmode="decimal" min="0.01" required id="refundAmount"></label>
+<small>默认退还全部剩余金额。修改为较小金额即可部分退款。仅保存退款记录，不会自动退回资金。</small>
+<div id="refundError"></div><footer><button type="button" id="closeRefund">取消</button><button class="primary" id="confirmRefund">确认登记</button></footer></form></dialog>
+<div id="notice" role="status"></div>
+<script>
+async function adminRequest(route,options){
+ const r=await fetch('/api/v1'+route,options)
+ if(r.status===401){location.reload();throw Error('请重新登录')}
+ return r
+}
+document.getElementById('logout').onclick=async()=>{
+ if((await adminRequest('/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).ok)location.reload()
+}
+
+const $=id=>document.getElementById(id)
+let data,page=0,current,photo='',timer
+const size=24
+const weightText=g=>g>=1000?g/1000+'公斤':g+'克'
+function updatePrice(){
+ const weighted=$('mode').value==='weight',scale=+$('unit').value
+ $('weightRow').hidden=$('weight').disabled=$('example').hidden=!weighted
+ $('weight').step=$('weight').min=1/scale
+ $('weight').max=999999/scale
+ $('price').min=!weighted&&current?.cents===0?'0':'0.01'
+ $('priceLabel').textContent=weighted?'每份售价（元）':'零售价（元）'
+ $('example').textContent=$('weight').validity.valid&&$('price').validity.valid
+  ?'顾客看到 '+weightText(Math.round($('weight').value*scale))+' / ¥'+Number($('price').value).toFixed(2)
+  :'填写每份重量和售价，顾客每次加购一份。'
+}
+for(const id of ['mode','weight','unit','price'])$(id).oninput=updatePrice
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const picture=src=>src?'<img class="photo" src="'+esc(src)+'" alt="">':'<div class="photo">缺图片</div>'
+async function init(){
+ data=await (await adminRequest('/products')).json()
+ data.categories.forEach((c,i)=>$('category').add(new Option(c,i)))
+ data.categories.slice(1).forEach((c,i)=>$('cat').add(new Option(c,i+1)))
+ data.groups.slice(1).forEach((c,i)=>$('group').add(new Option(c,i+1)))
+ $('add').disabled=false
+ render()
+ showTab()
+}
+function showTab(){
+ const bulk=location.hash==='#produce'
+ const ops=['#orders','#sales','#refunds','#payments'].includes(location.hash)
+ $('operations').hidden=!ops
+ $('stats').hidden=ops
+ for(const link of document.querySelectorAll('.tabs a'))link.setAttribute('aria-current',link.hash===location.hash?'page':'false')
+ $('headingTitle').textContent=ops?document.querySelector('.tabs a[aria-current="page"]').textContent:'商品管理'
+ $('produce').hidden=!bulk
+ $('regular').hidden=$('add').hidden=bulk||ops
+ $('allTab').setAttribute('aria-current',bulk||ops?'false':'page')
+ $('produceTab').setAttribute('aria-current',bulk?'page':'false')
+ if(!bulk||!data)return
+ const list=$('produceList')
+ if(list.dataset.version===data.version)return
+ list.replaceChildren()
+ for(const p of data.products){
+  const category=data.categories[p.cat]
+  if(!['水果','蔬菜'].includes(category))continue
+  const form=document.createElement('form')
+  form.className='bulk'
+  form.dataset.category=category
+  form.dataset.search=(p.name+' '+p.barcodes).toLowerCase()
+  form.innerHTML='<div class="desc"><b>'+esc(p.name)+'</b><small>'+category+' · '+esc(p.barcodes)+'</small><small class="saved"></small></div>'+
+   '<label>每份重量<input name="amount" type="number" inputmode="decimal" required placeholder="重量"></label>'+
+   '<label>单位<select name="scale"><option value="1">克</option><option value="1000">公斤</option></select></label>'+
+   '<label>每份售价（元）<input name="sale" type="number" inputmode="decimal" min="0.01" max="999999.99" step="0.01" required></label>'+
+   '<button class="primary">保存</button><div class="feedback" role="status"></div>'
+  const {amount,scale,sale}=form.elements
+  const feedback=form.querySelector('.feedback')
+  const button=form.querySelector('button')
+  function saved(){
+   form.querySelector('.saved').textContent=(p.active?'':'已下架 · ')+(p.grams?weightText(p.grams):'原规格 '+(p.spec||'按件'))+' / ¥'+(p.cents/100).toFixed(2)
+   button.disabled=true
+  }
+  scale.value=p.grams>=1000?'1000':'1'
+  amount.value=p.grams?p.grams/scale.value:''
+  sale.value=(p.cents/100).toFixed(2)
+  function update(){
+   amount.min=amount.step=1/scale.value
+   amount.max=999999/scale.value
+   feedback.textContent=''
+   button.disabled=false
+  }
+  update();saved()
+  form.oninput=update
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(button.disabled)return
+   const grams=Math.round(amount.value*scale.value),cents=Math.round(sale.value*100)
+   button.disabled=amount.disabled=scale.disabled=sale.disabled=true
+   try{
+    const r=await adminRequest('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:p.code,grams,cents,active:p.active,version:data.version})})
+    if(!r.ok)throw Error(await r.text())
+    const result=await r.json()
+    data.version=list.dataset.version=result.version
+    Object.assign(p,result.entry)
+    saved();render()
+    feedback.textContent='已保存 · '+weightText(p.grams)+' / ¥'+(p.cents/100).toFixed(2)
+   }catch(err){feedback.textContent=err.message;button.disabled=false}
+   finally{amount.disabled=scale.disabled=sale.disabled=false}
+  }
+  list.append(form)
+ }
+ list.dataset.version=data.version
+ filterProduce()
+}
+function filterProduce(){
+ const cat=$('produceCat').value,q=$('produceSearch').value.trim().toLowerCase()
+ let count=0
+ for(const row of $('produceList').children){
+  row.hidden=!!(cat&&row.dataset.category!==cat)||!row.dataset.search.includes(q)
+  if(!row.hidden)count++
+ }
+ $('noProduce').hidden=count!==0
+}
+$('produceCat').oninput=$('produceSearch').oninput=filterProduce
+window.onhashchange=showTab
+function render(){
+ const all=data.products,q=$('query').value.trim().toLowerCase(),cat=+$('category').value,status=$('status').value
+ const rows=all.filter(p=>(!cat||p.cat===cat)&&(p.name+' '+p.barcodes+' '+p.spec).toLowerCase().includes(q)&&(!status||({on:p.active,off:!p.active,missing:!p.image,ref:p.reference})[status]))
+ const pages=Math.ceil(rows.length/size)
+ page=Math.max(0,Math.min(page,pages-1))
+ $('stats').textContent='共 '+all.length+' 款  ·  已下架 '+all.filter(p=>!p.active).length+' 款  ·  缺图 '+all.filter(p=>!p.image).length+' 款'
+ $('list').innerHTML=rows.slice(page*size,page*size+size).map(p=>'<div class="row">'+picture(p.image)+'<div class="desc"><b>'+esc(p.name)+'</b><small>'+esc(data.categories[p.cat])+' · '+(p.grams?'每份'+weightText(p.grams)+' · ':'')+esc(p.barcodes)+(p.reference?' · 包装参考':'')+'</small></div><span class="price">'+(p.cents?'¥'+(p.cents/100).toFixed(2):'待核价')+'</span><span class="badge '+(p.active?'':'off')+'">'+(p.active?'已上架':'已下架')+'</span><button data-code="'+esc(p.code)+'">编辑</button></div>').join('')||'<div class="row">没有符合条件的商品</div>'
+ $('counter').textContent=rows.length+' 款'
+ $('pageNumber').max=pages
+ $('pageNumber').value=pages?page+1:''
+ $('pageTotal').textContent='/ '+pages
+ $('pageNumber').disabled=$('jump').disabled=!pages
+ $('prev').disabled=!page
+ $('next').disabled=page+1>=pages
+}
+for(const id of ['query','category','status'])$(id).oninput=()=>{page=0;render()}
+for(const id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;render();scrollTo(0,0)}
+$('pageNumber').onfocus=e=>e.target.select()
+$('jumpForm').onsubmit=e=>{
+ e.preventDefault()
+ page=+$('pageNumber').value-1
+ render()
+ scrollTo(0,0)
+}
+$('list').onclick=e=>{
+ if(e.target.dataset.code)openEditor(data.products.find(p=>p.code===e.target.dataset.code))
+}
+$('add').onclick=()=>openEditor(null)
+$('cat').onchange=()=>{$('groupLabel').hidden=$('group').disabled=$('cat').value!=='1'}
+function openEditor(product){
+ current=product
+ $('editor').reset()
+ $('fields').disabled=$('fields').hidden=!!current
+ $('editor').querySelector('h2').textContent=current?'编辑商品':'新增商品'
+ $('save').textContent=current?'保存更改':'保存商品'
+ $('cat').value=$('category').value==='0'?'':$('category').value
+ $('cat').onchange()
+ $('price').value=current?(current.cents/100).toFixed(2):''
+ $('mode').value=current?.grams?'weight':'item'
+ $('unit').value=current?.grams>=1000?'1000':'1'
+ $('weight').value=current?.grams?current.grams/Number($('unit').value):''
+ updatePrice()
+ $('active').checked=current?.active??true
+ $('title').textContent=current?.name||'商品图片预览'
+ $('codes').textContent=current?(current.barcodes.includes(' ')?'以下条码一起修改 ':'条码 ')+current.barcodes:'勾选上架销售后，顾客可在点单页看到商品。'
+ $('preview').innerHTML=picture(current?.image)
+ photo='';$('error').textContent='';$('save').disabled=false
+ $('modal').showModal()
+ $('modal').scrollTop=0
+}
+$('cancel').onclick=()=>$('modal').close()
+$('photo').onchange=async()=>{
+ const file=$('photo').files[0]
+ photo='';$('error').textContent='';$('save').disabled=!!file
+ $('preview').innerHTML=picture(current?.image)
+ if(!file)return
+ try{
+  if(!['image/jpeg','image/webp','image/png'].includes(file.type))throw Error()
+  const img=await createImageBitmap(file)
+  if(file!==$('photo').files[0]){img.close();return}
+  const c=document.createElement('canvas'),ratio=Math.min(1,1200/Math.max(img.width,img.height))
+  c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio))
+  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close()
+  photo=c.toDataURL('image/jpeg',.91)
+  $('preview').innerHTML=picture(photo);$('save').disabled=false
+ }catch{$('error').textContent='图片无法读取，请重新选择 JPG、PNG 或 WebP 图片。'}
+}
+$('editor').onsubmit=async e=>{
+ e.preventDefault()
+ if($('save').disabled)return
+ $('save').disabled=true
+ try{
+  const product=current?{code:current.code}:{code:$('barcode').value.trim(),name:$('name').value.trim(),cat:+$('cat').value,group:$('group').disabled?0:+$('group').value,spec:$('spec').value.trim()}
+  product.grams=$('mode').value==='weight'?Math.round($('weight').value*$('unit').value):null
+  const r=await adminRequest(current?'/save':'/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...product,version:data.version,cents:Math.round(Number($('price').value)*100),active:$('active').checked,photo})})
+  if(!r.ok)throw Error(await r.text())
+  const result=await r.json()
+  data.version=result.version
+  if(current)Object.assign(current,result.entry)
+  else{
+   data.products.unshift(result.entry)
+   $('category').value='0';$('query').value='';$('status').value='';page=0
+  }
+  $('modal').close();render()
+  $('notice').textContent=result.entry.active?'已保存，顾客页将自动更新':'已保存为下架商品'
+  clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2600)
+ }catch(err){$('error').textContent=err.message}
+ finally{$('save').disabled=false}
+}
+init().catch(()=>$('list').textContent='请先运行“启动店铺.cmd”，再打开老板端。')
+</script></html>
