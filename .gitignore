@@ -1,0 +1,16 @@
+# Runtime SQLite database, backups, and uploaded images
+店铺数据/
+恢复副本/
+演示版/
+*.db
+*.db-shm
+*.db-wal
+*.tmp
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/

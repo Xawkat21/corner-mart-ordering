@@ -1,0 +1,28 @@
+{
+  "name": "corner-mart-ordering",
+  "version": "1.0.0",
+  "description": "Zero-dependency local supermarket & convenience store ordering system built with Node.js 24, built-in SQLite, and WeChat Mini Program views.",
+  "main": "shop.cjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node shop.cjs",
+    "test": "node --test test.cjs",
+    "validate": "node validate-catalog.cjs",
+    "backup": "node backup.cjs backup",
+    "demo": "node demo.cjs"
+  },
+  "keywords": [
+    "nodejs",
+    "sqlite",
+    "ordering-system",
+    "pos",
+    "wechat-miniprogram",
+    "zero-dependency",
+    "optimistic-locking",
+    "idempotency"
+  ],
+  "author": "Xawkat21",
+  "license": "MIT"
+}
